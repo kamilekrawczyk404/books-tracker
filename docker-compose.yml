@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./backend
+    container_name: book-tracker-backend
+    ports:
+      - "3000:3000"
+    volumes:
+      - book-database-data:/data
+    environment:
+      - DATABASE_URL=file:/data/books.db
+    depends_on:
+      - database
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: book-tracker-frontend
+    ports:
+      - "3001:80"
+    depends_on:
+      - backend
+
+  database:
+    image: nouchka/sqlite3:latest
+    container_name: book-tracker-database
+    volumes:
+      # Mount the named volume to the same location
+      - ./database:/docker-entrypoint-initdb.d
+      - book-database-data:/data
+    entrypoint: [ "sh", "-c" ]
+    command: [ "sqlite3 /data/books.db < /docker-entrypoint-initdb.d/dump.sql" ]
+
+volumes:
+  book-database-data:

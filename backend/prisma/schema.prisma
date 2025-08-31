@@ -1,0 +1,36 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-arm64-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Books {
+  id          Int          @id @default(autoincrement())
+  title       String
+  author      String
+  description String?
+  rating      Float?       @default(0)
+  reviews     Int?         @default(0)
+  read        Boolean      @default(false)
+  bookGenres  BookGenres[]
+}
+
+model Genres {
+  id         Int          @id @default(autoincrement())
+  name       String
+  bookGenres BookGenres[]
+}
+
+model BookGenres {
+  bookId  Int    @map("book_id")
+  genreId Int    @map("genre_id")
+  genres  Genres @relation(fields: [genreId], references: [id])
+  books   Books  @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  @@id([bookId, genreId])
+  @@map("book_genres")
+}
